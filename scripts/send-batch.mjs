@@ -102,6 +102,18 @@ if ((await total(`cardId=${first}`)) > 0 || (await total(`cardId=${last}`)) > 0)
 const compose = (...args) => execFileSync('docker', ['compose', ...args], { stdio: 'pipe' });
 const seconds = (since) => (performance.now() - since) / 1000;
 
+// While the database is away the API answers with an error. Keep asking: the worker keeps trying too.
+const pending = () => total('status=pending').catch(() => Infinity);
+async function untilAllDecided() {
+  const since = performance.now();
+  while ((await pending()) > 0) {
+    if (seconds(since) > 300) throw new Error('Still waiting for decisions after 5 minutes.');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+}
+
+// Payments that somebody else sent just before must not end up in this comparison.
+await untilAllDecided();
 const before = await countResults();
 if (values.backlog) compose('pause', 'worker');
 const started = performance.now();
@@ -124,12 +136,7 @@ try {
   }
 }
 
-// While the database is away the API answers with an error. Keep asking: the worker keeps trying too.
-const pending = () => total('status=pending').catch(() => Infinity);
-while ((await pending()) > 0) {
-  if (seconds(started) > 300) throw new Error('Still waiting for decisions after 5 minutes.');
-  await new Promise((resolve) => setTimeout(resolve, 100));
-}
+await untilAllDecided();
 const needed = seconds(decidingSince);
 console.log(`all decided in ${needed.toFixed(1)} s (${Math.round(count / needed)} per second)`);
 
