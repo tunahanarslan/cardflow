@@ -128,4 +128,6 @@ A worker decides one payment per database transaction, and most of the time goes
   stays on "waiting". An outbox table with a small publisher would close this gap.
 - Nobody reads the dead letter topic automatically. The dashboard shows how many messages are there.
 - The consumer lag comes from the worker itself, so it disappears when no worker is running.
+- When a worker is killed, Kafka waits 45 seconds before its partitions move on. A batch of 1000 took 55 seconds that way.
+  After a normal restart it took 12 seconds, because the worker leaves the group before it stops.
 - There is no login. All ports are bound to `127.0.0.1`.
