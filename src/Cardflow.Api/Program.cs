@@ -5,6 +5,10 @@ using Confluent.Kafka;
 using Microsoft.EntityFrameworkCore;
 using Prometheus;
 
+// Only this project's metrics and the basic process metrics, not everything .NET can measure.
+Metrics.SuppressDefaultMetrics(new SuppressDefaultMetricOptions { SuppressEventCounters = true, SuppressMeters = true });
+ApiMetrics.StartAtZero();
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddProblemDetails();

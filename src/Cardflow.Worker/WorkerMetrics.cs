@@ -1,4 +1,5 @@
 using System.Globalization;
+using Cardflow.Core.Rules;
 using Cardflow.Data;
 using Prometheus;
 
@@ -30,6 +31,24 @@ public static class WorkerMetrics
         "cardflow_consumer_lag",
         "Messages in the partition that this worker has not processed yet.",
         "partition");
+
+    /// <summary>
+    /// Call once at startup. Prometheus needs to see a counter at 0 first:
+    /// a counter that appears with the value 1 looks like no change.
+    /// </summary>
+    public static void StartAtZero()
+    {
+        Decisions.WithLabels("approved", "none");
+        foreach (var reason in DeclineReasons.All)
+        {
+            Decisions.WithLabels("declined", reason);
+        }
+
+        foreach (var result in (string[])["decided", "already_decided", "dead_lettered", "retried"])
+        {
+            Messages.WithLabels(result);
+        }
+    }
 
     public static IDisposable MeasureProcessing() => ProcessingTime.NewTimer();
 

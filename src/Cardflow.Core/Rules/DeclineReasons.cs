@@ -7,4 +7,6 @@ public static class DeclineReasons
     public const string Duplicate = "duplicate";
     public const string TooManyAttempts = "too_many_attempts";
     public const string LimitExceeded = "limit_exceeded";
+
+    public static readonly string[] All = [BlockedCategory, Duplicate, TooManyAttempts, LimitExceeded];
 }

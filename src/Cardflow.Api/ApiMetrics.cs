@@ -9,5 +9,17 @@ public static class ApiMetrics
         "Payments sent to the API, by what happened to them.",
         "result");
 
+    /// <summary>
+    /// Call once at startup. Prometheus needs to see a counter at 0 first:
+    /// a counter that appears with the value 1 looks like no change.
+    /// </summary>
+    public static void StartAtZero()
+    {
+        foreach (var result in (string[])["accepted", "replayed", "rejected", "publish_failed"])
+        {
+            Received.WithLabels(result);
+        }
+    }
+
     public static void CountReceived(string result) => Received.WithLabels(result).Inc();
 }
