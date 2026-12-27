@@ -36,7 +36,8 @@ Prometheus reads /metrics from api and worker. Grafana shows them.
 
 ## Run it
 
-You need Docker with about 2.5 GB of free memory, and Node 22 for the script that sends payments.
+You need Docker, and Node 22 for the script that sends payments. The containers used about 1.1 GB of memory here. Together
+they are limited to 2.3 GB.
 
 ```
 docker compose up -d --build --wait
@@ -83,11 +84,13 @@ Amounts are whole cents. The only currency is the euro.
 The integration tests start a real Kafka and a real PostgreSQL in Docker. Without the .NET 10 SDK, use
 `.\scripts\dotnet.ps1 test --project ...` in PowerShell. It runs the same command inside the SDK image.
 
-CI runs all of them, then starts the whole system with docker compose and checks 480 payments from the API to Grafana.
+CI runs all of them. Then it starts the whole system with docker compose, sends 480 payments and compares every result. It
+also checks that Prometheus counted 480 decisions and that Grafana has the dashboard.
 
 ## What happens when something breaks
 
-The tests cover each of these cases. Each one was also tried on the running system.
+There is a test for each of these cases. For the killed worker, the test delivers the same message a second time. Each case
+was also tried on the running system.
 
 | Problem | Result |
 |---|---|
@@ -110,13 +113,15 @@ One round is `node scripts/send-batch.mjs --count 1500 --backlog --first-card N`
 are sent while the workers are frozen, then the time to catch up is measured. For three workers, start with
 `docker compose up -d --scale worker=3`. The topic has three partitions, so a fourth worker would have nothing to do.
 
-A worker decides one payment per database transaction, and most of the time goes into waiting for the disk.
+A worker decides one payment per database transaction. Waiting for the disk is only a part of the time: with
+`synchronous_commit` off, one worker went from 129 and 153 decisions per second to 191 and 195 (1000 payments per round).
 
 ## Choices
 
-- **The card id is the message key.** Payments of one card land in one partition and are decided in order. Without this,
-  two workers could both approve a payment that only fits into the daily limit once.
+- **The card id is the message key.** Payments of one card land in one partition and are decided in the order they
+  arrived.
 - **A row lock on the card** covers the short moment after a rebalance when two workers can hold messages of the same card.
+  Without it, both could approve a payment although the daily limit only has room for one.
 - **At least once, made safe.** The Kafka offset is stored only after the decision is in the database. A message can come
   twice, so the worker checks for an existing decision, and the primary key of `decisions` would refuse a second one.
 - **Rules use the time of the payment,** not the time the worker reads it. A backlog does not change any decision.
