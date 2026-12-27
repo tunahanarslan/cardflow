@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="Confluent.Kafka" Version="2.16.0" />
+    <PackageReference Include="prometheus-net.AspNetCore" Version="8.2.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Cardflow.Core/Cardflow.Core.csproj" />
+    <ProjectReference Include="../Cardflow.Data/Cardflow.Data.csproj" />
+  </ItemGroup>
+</Project>
