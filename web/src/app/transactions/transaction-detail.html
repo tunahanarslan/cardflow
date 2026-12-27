@@ -1,0 +1,38 @@
+<button class="button back" (click)="back()">Back to the list</button>
+
+@if (notFound()) {
+  <p class="message" role="alert">There is no transaction with this id.</p>
+} @else if (transaction.error()) {
+  <p class="message error" role="alert">The transaction could not be loaded. Is the API running?</p>
+} @else if (transaction.hasValue()) {
+  @let t = transaction.value();
+  <h1>{{ t.amountCents | money }} at {{ t.merchantName }}</h1>
+
+  <section class="why" [class]="t.status" aria-labelledby="headline">
+    <app-status-badge [status]="t.status" />
+    <h2 id="headline" data-testid="headline">{{ headline() }}</h2>
+    @if (t.decision; as decision) {
+      <p data-testid="detail">{{ decision.detail }}</p>
+    } @else {
+      <p>The worker has not reached this payment yet.</p>
+      <button class="button" (click)="transaction.reload()">Check again</button>
+    }
+  </section>
+
+  <dl>
+    <dt>Card</dt>
+    <dd>{{ t.maskedNumber }} ({{ t.cardId }})</dd>
+    <dt>Shop category</dt>
+    <dd>{{ t.merchantCategory }}</dd>
+    <dt>Received</dt>
+    <dd>{{ t.createdAt | date: 'd MMM y, HH:mm:ss.SSS' }}</dd>
+    @if (t.decision; as decision) {
+      <dt>Decided</dt>
+      <dd>{{ decision.decidedAt | date: 'd MMM y, HH:mm:ss.SSS' }}</dd>
+    }
+    <dt>Transaction id</dt>
+    <dd class="id">{{ t.id }}</dd>
+  </dl>
+} @else {
+  <p class="message">Loading…</p>
+}

@@ -1,0 +1,48 @@
+.back {
+  margin-bottom: 16px;
+}
+
+.why {
+  max-width: 640px;
+  padding: 20px 24px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.why.approved {
+  border-color: var(--approved);
+}
+
+.why.declined {
+  border-color: var(--declined);
+}
+
+h2 {
+  margin: 12px 0 4px;
+  font-size: 18px;
+}
+
+.why p {
+  margin: 0 0 4px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+  margin: 24px 0 0;
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.id {
+  overflow-wrap: anywhere;
+}

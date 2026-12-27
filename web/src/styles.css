@@ -1,0 +1,80 @@
+:root {
+  --brand: #1f5f5b;
+  --text: #1d2725;
+  --muted: #5b6966;
+  --line: #d9e0de;
+  --surface: #fff;
+  --page: #f4f6f5;
+  --approved: #1b6e3c;
+  --approved-bg: #e2f3e8;
+  --declined: #a3281e;
+  --declined-bg: #fbe6e3;
+  --pending: #7a5300;
+  --pending-bg: #fdf0d2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font:
+    16px/1.5 system-ui,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+
+h1 {
+  margin: 0 0 16px;
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+a {
+  color: var(--brand);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #f0a32e;
+  outline-offset: 2px;
+}
+
+.button {
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--brand);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.message {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.message.error {
+  border-color: var(--declined);
+  color: var(--declined);
+}

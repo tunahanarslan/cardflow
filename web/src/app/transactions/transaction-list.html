@@ -1,0 +1,99 @@
+<h1>Transactions</h1>
+
+<form class="filters" (submit)="$event.preventDefault()">
+  <label>
+    Status
+    <select data-testid="status" #status (change)="setStatus(status.value)">
+      <option value="" [selected]="!filter().status">All</option>
+      <option value="approved" [selected]="filter().status === 'approved'">Approved</option>
+      <option value="declined" [selected]="filter().status === 'declined'">Declined</option>
+      <option value="pending" [selected]="filter().status === 'pending'">Waiting</option>
+    </select>
+  </label>
+  <label>
+    Reason
+    <select data-testid="reason" #reason (change)="setReason(reason.value)">
+      <option value="" [selected]="!filter().reason">All</option>
+      @for (item of reasons | keyvalue; track item.key) {
+        <option [value]="item.key" [selected]="filter().reason === item.key">
+          {{ item.value }}
+        </option>
+      }
+    </select>
+  </label>
+  <label>
+    Card
+    <input
+      data-testid="card"
+      placeholder="card_0001"
+      #card
+      [value]="filter().cardId"
+      (change)="setFilter({ cardId: card.value })"
+    />
+  </label>
+  <button type="button" class="button" (click)="transactions.reload()">Refresh</button>
+</form>
+
+@if (transactions.error()) {
+  <p class="message error" role="alert">
+    The transactions could not be loaded. Is the API running?
+  </p>
+} @else if (transactions.hasValue()) {
+  @let page = transactions.value();
+  @if (page.items.length === 0) {
+    <p class="message">No transactions match these filters.</p>
+  } @else {
+    <div class="table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Time</th>
+            <th scope="col">Shop</th>
+            <th scope="col">Card</th>
+            <th scope="col" class="amount">Amount</th>
+            <th scope="col">Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of page.items; track t.id) {
+            <tr>
+              <td class="time">{{ t.createdAt | date: 'd MMM, HH:mm:ss' }}</td>
+              <td>
+                <a [routerLink]="['/transactions', t.id]">{{ t.merchantName }}</a>
+              </td>
+              <td class="card">{{ t.maskedNumber }}</td>
+              <td class="amount">{{ t.amountCents | money }}</td>
+              <td>
+                <app-status-badge [status]="t.status" />
+                @if (t.decision?.reason; as reason) {
+                  <span class="reason">{{ reasons[reason] ?? reason }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <nav class="pages" aria-label="Pages">
+      <button
+        class="button"
+        [disabled]="filter().page <= 1"
+        (click)="setFilter({ page: filter().page - 1 })"
+      >
+        Previous
+      </button>
+      <span data-testid="page"
+        >Page {{ filter().page }} of {{ pages() }}, {{ page.total }} transactions</span
+      >
+      <button
+        class="button"
+        [disabled]="filter().page >= pages()"
+        (click)="setFilter({ page: filter().page + 1 })"
+      >
+        Next
+      </button>
+    </nav>
+  }
+} @else {
+  <p class="message">Loading…</p>
+}
