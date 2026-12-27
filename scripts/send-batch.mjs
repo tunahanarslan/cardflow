@@ -46,7 +46,9 @@ const scenarios = {
     ),
   blocked: () => [pay(5000, 'Lucky Casino', '7995', 'blocked_category')],
 };
-const order = ['normal', 'normal', 'overLimit', 'normal', 'doubleCharge', 'normal', 'burst', 'normal', 'blocked', 'normal'];
+const order = [
+  'normal', 'burst', 'normal', 'normal', 'doubleCharge', 'normal', 'overLimit', 'normal', 'blocked', 'normal',
+];
 
 function plan() {
   const cards = [];
@@ -87,8 +89,8 @@ const countResults = async () =>
 const cards = plan();
 const first = cards[0].cardId;
 const last = cards.at(-1).cardId;
-if (Number(last.slice(5)) > 2000) {
-  throw new Error('There are only 2000 cards. Use a smaller --count or --first-card.');
+if (Number(last.slice(5)) > 9999) {
+  throw new Error('There are only 9999 cards. Use a smaller --count or --first-card.');
 }
 if ((await total(`cardId=${first}`)) > 0 || (await total(`cardId=${last}`)) > 0) {
   throw new Error(

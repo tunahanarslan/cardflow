@@ -15,7 +15,7 @@
       "id": 1,
       "type": "bargauge",
       "title": "Decisions in this time range",
-      "description": "How many payments were approved, and how many were declined for each reason.",
+      "description": "How many payments were approved, and how many were declined for each reason. Prometheus estimates this from samples, so it can be off by one or two.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -40,7 +40,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "min": 0
         },
@@ -181,7 +181,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "0",
           "color": {
@@ -246,7 +246,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "0",
           "color": {
@@ -281,7 +281,7 @@
     {
       "id": 4,
       "type": "stat",
-      "title": "Seen again, skipped",
+      "title": "Redelivered",
       "description": "Messages delivered again for a payment that already had a decision.",
       "datasource": {
         "type": "prometheus",
@@ -307,7 +307,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "0",
           "color": {
@@ -363,7 +363,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
           "noValue": "0",
           "color": {
@@ -595,7 +595,7 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Waiting in Kafka by partition",
+      "title": "Waiting by partition",
       "description": "Grows when payments arrive faster than the worker decides.",
       "datasource": {
         "type": "prometheus",
@@ -613,14 +613,14 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "cardflow_consumer_lag",
+          "expr": "sum by (partition) (cardflow_consumer_lag)",
           "legendFormat": "partition {{partition}}",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "min": 0,
           "custom": {
             "lineWidth": 2,
@@ -644,7 +644,7 @@
     {
       "id": 9,
       "type": "timeseries",
-      "title": "Time the worker needs per message",
+      "title": "Time per message",
       "description": "Includes the database.",
       "datasource": {
         "type": "prometheus",
