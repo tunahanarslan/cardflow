@@ -86,12 +86,12 @@ namespace Cardflow.Data.Migrations
                 column: "idempotency_key",
                 unique: true);
 
-            // 2000 invented cards for the demo. There is no full card number anywhere in this project.
+            // 9999 invented cards for the demo. There is no full card number anywhere in this project.
             migrationBuilder.Sql(
                 """
                 INSERT INTO cards (id, masked_number, daily_limit_cents)
                 SELECT 'card_' || lpad(n::text, 4, '0'), '**** ' || lpad(n::text, 4, '0'), 100000
-                FROM generate_series(1, 2000) AS n;
+                FROM generate_series(1, 9999) AS n;
                 """);
         }
 

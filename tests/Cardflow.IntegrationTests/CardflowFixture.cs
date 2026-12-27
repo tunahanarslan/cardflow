@@ -132,26 +132,55 @@ public sealed class CardflowFixture : IAsyncLifetime
         }
     }
 
-    /// <summary>Reads the dead letter topic from the start until it finds a message with this key.</summary>
-    public ConsumeResult<string, byte[]> FindDeadLetter(string key)
+    /// <summary>Reads a topic from the start up to its current end.</summary>
+    public List<ConsumeResult<string, byte[]>> ReadTopic(string topic)
     {
         using var consumer = new ConsumerBuilder<string, byte[]>(new ConsumerConfig
         {
             BootstrapServers = KafkaAddress,
             GroupId = Guid.NewGuid().ToString(),
             AutoOffsetReset = AutoOffsetReset.Earliest,
+            EnablePartitionEof = true,
         }).Build();
-        consumer.Subscribe(Topics.DeadLetters);
+        consumer.Subscribe(topic);
 
+        var messages = new List<ConsumeResult<string, byte[]>>();
+        var finished = new HashSet<TopicPartition>();
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        while (finished.Count == 0 || finished.Count < consumer.Assignment.Count)
+        {
+            if (DateTime.UtcNow > deadline)
+            {
+                throw new TimeoutException($"Could not read {topic} within 30 seconds.");
+            }
+
+            var message = consumer.Consume(TimeSpan.FromMilliseconds(500));
+            if (message is { IsPartitionEOF: true })
+            {
+                finished.Add(message.TopicPartition);
+            }
+            else if (message is not null)
+            {
+                messages.Add(message);
+            }
+        }
+
+        consumer.Close();
+        return messages;
+    }
+
+    /// <summary>Waits until the dead letter topic has a message with this key.</summary>
+    public async Task<ConsumeResult<string, byte[]>> FindDeadLetterAsync(string key)
+    {
         var deadline = DateTime.UtcNow.AddSeconds(30);
         while (DateTime.UtcNow < deadline)
         {
-            var message = consumer.Consume(TimeSpan.FromMilliseconds(500));
-            if (message?.Message.Key == key)
+            if (ReadTopic(Topics.DeadLetters).Find(m => m.Message.Key == key) is { } message)
             {
-                consumer.Close();
                 return message;
             }
+
+            await Task.Delay(200, TestContext.Current.CancellationToken);
         }
 
         throw new TimeoutException($"No dead letter with key {key} within 30 seconds.");

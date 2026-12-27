@@ -77,7 +77,7 @@ public class ApiTests(CardflowFixture app)
     [InlineData("card_0001", -5, "Shop", "5411", "key-12345678")]
     [InlineData("card_0001", 100, "", "5411", "key-12345678")]
     [InlineData("card_0001", 100, "Shop", "54", "key-12345678")]
-    [InlineData("card_9999", 100, "Shop", "5411", "key-12345678")]
+    [InlineData("card_0000", 100, "Shop", "5411", "key-12345678")]
     [InlineData("card_0001", 100, "Shop", "5411", "short")]
     public async Task Refuses_invalid_input(string card, long amount, string merchant, string category, string key)
     {

@@ -51,6 +51,20 @@ public class WorkerTests(CardflowFixture app)
     }
 
     [Fact]
+    public async Task Uses_the_card_as_message_key_so_its_payments_stay_in_order()
+    {
+        var card = app.NewCard();
+        await app.PayAsync(card, 1_00, "Shop A");
+        await app.PayAsync(card, 2_00, "Shop B");
+
+        var messages = app.ReadTopic(Topics.Transactions)
+            .Where(m => m.Message.Key == card)
+            .Select(m => TransactionMessage.Parse(m.Message.Value).MerchantName);
+
+        Assert.Equal(["Shop A", "Shop B"], messages);
+    }
+
+    [Fact]
     public async Task Makes_one_decision_when_kafka_delivers_a_message_again()
     {
         var card = app.NewCard();
@@ -103,7 +117,7 @@ public class WorkerTests(CardflowFixture app)
         var next = await app.PayAsync(card);
 
         Assert.Equal("approved", next.Status);
-        var deadLetter = app.FindDeadLetter(card);
+        var deadLetter = await app.FindDeadLetterAsync(card);
         Assert.Equal(broken, deadLetter.Message.Value);
         Assert.Contains("not a valid transaction", Header(deadLetter.Message.Headers, "error"));
         Assert.StartsWith(Topics.Transactions + "/", Header(deadLetter.Message.Headers, "source"));
@@ -117,7 +131,8 @@ public class WorkerTests(CardflowFixture app)
 
         await app.PublishRawAsync(card, ghost.ToBytes());
 
-        Assert.Contains("There is no transaction", Header(app.FindDeadLetter(card).Message.Headers, "error"));
+        var deadLetter = await app.FindDeadLetterAsync(card);
+        Assert.Contains("There is no transaction", Header(deadLetter.Message.Headers, "error"));
     }
 
     [Fact]
