@@ -1,0 +1,20 @@
+# .NET
+bin/
+obj/
+artifacts/
+TestResults/
+*.user
+
+# Node and Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Local settings and secrets
+.env
+.env.*
+*.local.json
+.vs/
+.idea/
+.vscode/

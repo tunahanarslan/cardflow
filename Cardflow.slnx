@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Cardflow.Core/Cardflow.Core.csproj" />
+    <Project Path="src/Cardflow.Data/Cardflow.Data.csproj" />
+    <Project Path="src/Cardflow.Api/Cardflow.Api.csproj" />
+    <Project Path="src/Cardflow.Worker/Cardflow.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Cardflow.UnitTests/Cardflow.UnitTests.csproj" />
+    <Project Path="tests/Cardflow.IntegrationTests/Cardflow.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
